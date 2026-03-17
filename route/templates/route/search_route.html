@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Route Search</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:40px;
+}
+
+input{
+    padding:10px;
+    margin:10px;
+    width:250px;
+}
+
+button{
+    padding:10px 20px;
+    cursor:pointer;
+}
+
+#result{
+    margin-top:30px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>Find Route & Petrol Pumps</h2>
+
+<div>
+
+<label>Source</label><br>
+<input type="text" id="source" placeholder="Enter source city"><br>
+
+<label>Destination</label><br>
+<input type="text" id="destination" placeholder="Enter destination city"><br>
+
+<button onclick="searchRoute()">Search Route</button>
+
+</div>
+
+<div id="result"></div>
+
+<script>
+
+async function searchRoute(){
+
+    console.log("Search button clicked");
+
+    let source = document.getElementById("source").value.trim()
+    let destination = document.getElementById("destination").value.trim()
+
+    if(!source || !destination){
+        alert("Please enter both source and destination")
+        return
+    }
+
+    try{
+
+        let response = await fetch("/route/search/",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                source_name: source,
+                destination_name: destination
+            })
+        })
+
+        console.log("API response status:", response.status)
+
+        let data = await response.json()
+
+        console.log("API response data:", data)
+
+        showResult(data)
+
+    }catch(error){
+
+        console.error("Fetch error:", error)
+
+        document.getElementById("result").innerHTML =
+        "<p style='color:red'>Error connecting to server</p>"
+    }
+
+}
+
+
+
+function showResult(data){
+
+    let resultDiv = document.getElementById("result")
+
+    if(data.error){
+        resultDiv.innerHTML = `<p style="color:red">${data.error}</p>`
+        return
+    }
+
+    let html = ""
+
+    html += `<h3>Distance : ${data.distance_km} km</h3>`
+
+    html += `<h3>Available Petrol Pumps</h3>`
+
+    if(!data.pumps || data.pumps.length === 0){
+        html += "<p>No pumps found along the route</p>"
+    }else{
+
+        data.pumps.forEach(pump => {
+
+            html += `
+            <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+                <b>${pump.name}</b><br>
+                Address : ${pump.address}<br>
+                Phone : ${pump.phone || "N/A"}
+            </div>
+            `
+        })
+
+    }
+
+    resultDiv.innerHTML = html
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+
+{% load static %}
+
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 via-purple-800 to-indigo-700">
+
+<div class="w-full max-w-md bg-white rounded-xl shadow-2xl p-8">
+
+<h2 class="text-2xl font-bold text-center text-gray-800 mb-6">
+Login to your account
+</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+{% if form.non_field_errors %}
+
+<div class="mb-4 text-red-600 text-sm">
+    {% for error in form.non_field_errors %}
+        <p>{{ error }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% for field in form %}
+
+<div class="mb-4">
+
+<label class="block text-gray-700 text-sm font-semibold mb-1">
+{{ field.label }}
+</label>
+
+{{ field }}
+
+{% if field.errors %}
+
+<div class="text-red-500 text-sm mt-1">
+{% for error in field.errors %}
+<p>{{ error }}</p>
+{% endfor %}
+</div>
+{% endif %}
+
+</div>
+
+{% endfor %}
+
+<button
+type="submit"
+class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-200 shadow-md"
+
+>
+
+Login </button>
+
+<p class="text-center text-sm text-gray-600 mt-4">
+Don't have an account?
+<a href="{% url 'register' %}" class="text-indigo-600 font-medium hover:underline">
+Create account
+</a>
+</p>
+
+</form>
+
+</div>
+
+</body>
+</html>
