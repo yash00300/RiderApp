@@ -100,6 +100,7 @@ def login(request,):
         form.add_error('email', "Email not registered")
       else:
         user = authenticate(email=email, password=password)
+        print('\n\n\n\n',user)
         
         if user is not None:
           auth_login(request, user)

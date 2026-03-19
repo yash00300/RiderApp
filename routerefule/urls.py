@@ -7,7 +7,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('account.urls')),
-    path('route/', include('route.urls')),
+    # path('route/', include('route.urls')),
     path("petrol/", include("petrol.urls")),
 ]
 

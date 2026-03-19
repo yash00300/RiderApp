@@ -7,7 +7,9 @@ class RouteSearch(models.Model):
     user = models.ForeignKey(
         CustomUser,
         on_delete=models.CASCADE,
-        related_name='routesearch'
+        related_name='routesearch',
+        blank=True ,
+        null=True
     )
 
     source_name = models.CharField(max_length=255)

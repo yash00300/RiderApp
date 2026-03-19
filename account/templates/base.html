@@ -28,6 +28,9 @@
                 <!-- Links -->
                 <div class="hidden md:flex items-center space-x-4 font-medium text-white">
                     <a href="{% url 'home' %}" class="px-3 py-2 rounded-lg hover:bg-white/20 transition font-semibold">Home</a>
+                    
+                    <!-- ✅ NEW MAP LINK -->
+                    <a href="{% url 'route-page' %}" class="px-3 py-2 rounded-lg hover:bg-white/20 transition font-semibold">Map</a>
                     <a href="#" class="px-3 py-2 rounded-lg hover:bg-white/20 transition font-semibold">Dashboard</a>
                     <a href="{% url 'update_profile' %}" class="px-3 py-2 rounded-lg hover:bg-white/20 transition font-semibold">Profile</a>
                     <a href="#" class="px-3 py-2 rounded-lg hover:bg-white/20 transition font-semibold">Notifications</a>
@@ -52,7 +55,6 @@
         {% block content %}
         {% endblock %}
     </main>
-
 
     <script src="{% static 'account/js/main.js' %}"></script>
 

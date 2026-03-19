@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Route Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        #map { height: 400px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+    <h2>Find Route and Petrol Pumps</h2>
+    <form id="routeForm">
+        <input type="text" id="source" placeholder="Source City" required>
+        <input type="text" id="destination" placeholder="Destination City" required>
+        <button type="submit">Find Route</button>
+    </form>
+
+    <div id="map"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Pump Name</th>
+                <th>Address</th>
+                <th>Distance from Route (km)</th>
+            </tr>
+        </thead>
+        <tbody id="pumps-table-body"></tbody>
+    </table>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mapbox/polyline@1.1.1/src/polyline.js"></script>
+    <script>
+
+        // console.log("vjjsdzlk")
+        var map = L.map('map').setView([23.2599, 77.4126], 7); // default
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        document.getElementById('routeForm').addEventListener('submit', async function(e){
+            e.preventDefault();
+            const source = document.getElementById('source').value.trim();
+            const destination = document.getElementById('destination').value.trim();
+
+            console.log(source)
+            console.log('--',destination)
+            url="{% url 'find_pumps_on_route' %}"
+            console.log("url is:", url);
+            
+            
+            const res = await fetch("{% url 'find_pumps_on_route' %}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({source_name: source, destination_name: destination})
+            });
+
+            console.log(res)
+
+            const data = await res.json();
+            console.log(data)
+
+            if(data.error){
+                alert(data.error);
+                return;
+            }
+
+            // Clear previous map layers
+            map.eachLayer(layer => { if(layer instanceof L.Polyline || layer instanceof L.Marker) map.removeLayer(layer); });
+
+            // Draw route polyline
+           // Draw route polyline
+            const decoded = polyline.decode(data.polyline);
+
+            const routePoints = decoded.map(coord => [coord[0], coord[1]]);
+
+            const polylineLayer = L.polyline(routePoints, { color: 'blue' }).addTo(map);
+
+            map.fitBounds(polylineLayer.getBounds());
+            // Add pumps markers
+            const tbody = document.getElementById('pumps-table-body');
+            tbody.innerHTML = "";
+            data.pumps.forEach((pump, i) => {
+                L.marker([pump.latitude, pump.longitude])
+                    .addTo(map)
+                    .bindPopup(`<b>${pump.name}</b><br>${pump.address}<br>Distance: ${pump.distance_km} km`);
+
+                // Add table row
+                const row = `<tr>
+                    <td>${i+1}</td>
+                    <td>${pump.name}</td>
+                    <td>${pump.address}</td>
+                    <td>${pump.distance_km}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        });
+    </script>
+</body>
+</html>
